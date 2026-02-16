@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ColorMe - Asesor de Colorimetría</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Quicksand', sans-serif; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    
+    .chat-bubble-bot {
+      border-radius: 20px 20px 20px 4px;
+    }
+    .chat-bubble-user {
+      border-radius: 20px 20px 4px 20px;
+    }
+    .typing-indicator span {
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+    }
+    .option-btn {
+      transition: all 0.3s ease;
+    }
+    .option-btn:hover {
+      transform: translateY(-2px);
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    }
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 4px; }
+    .profile-card {
+      transition: all 0.3s ease;
+    }
+    .profile-card:hover {
+      transform: translateY(-4px);
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.3s ease-out;
+    }
+    .modal-content {
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Login Styles */
+    .login-container {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-container::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      top: -100px;
+      left: -100px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .login-container::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      bottom: -50px;
+      right: -50px;
+      animation: float 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(20px); }
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 10;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    .login-header {
+      font-family: 'Poppins', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea 0%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .input-field {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .input-field:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+      background: white;
+    }
+
+    .input-field::placeholder {
+      color: #d1d5db;
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .login-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #dc2626;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { 
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .password-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .demo-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .credentials-hint {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .credentials-hint strong {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    .eye-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #9ca3af;
+      transition: color 0.2s;
+    }
+
+    .eye-icon:hover {
+      color: #667eea;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .loader {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s ease infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .login-subtitle {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+  </style>
+</head>
+<body class="h-full m-0 p-0 overflow-hidden">
+  <div id="app" class="h-full w-full flex flex-col">
+    
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="h-full w-full login-container flex items-center justify-center p-4">
+      <div class="demo-badge">👑 ADMIN DEMO</div>
+      
+      <div class="login-card w-full max-w-md">
+        <div class="text-center mb-8">
+          <div class="text-6xl mb-4">🎨</div>
+          <h1 class="login-header">ColorMe</h1>
+          <p class="login-subtitle">Tu Asesor Personal de Colorimetría</p>
+        </div>
+
+        <form id="login-form" class="space-y-4 mb-6">
+          <!-- Username -->
+          <div>
+            <label class="block text-white text-sm font-semibold mb-2">👤 Usuario</label>
+            <input 
+              type="text" 
+              id="username-input" 
+              placeholder="Ingresa tu usuario"
+              class="input-field w-full px-4 py-3 rounded-xl text-gray-800 focus:outline-none"
+            >
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label class="block text-white text-sm font-semibold mb-2">🔐 Contraseña</label>
+            <div class="password-wrapper">
+              <input 
+                type="password" 
+                id="password-input" 
+                placeholder="Ingresa tu contraseña"
+                class="input-field w-full px-4 py-3 rounded-xl text-gray-800 focus:outline-none pr-10"
+              >
+              <span class="eye-icon" id="toggle-password">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Error Message -->
+          <div id="login-error" class="hidden login-error p-3 rounded-lg text-sm"></div>
+
+          <!-- Login Button -->
+          <button 
+            type="submit" 
+            id="login-btn"
+            class="login-btn w-full text-white font-bold py-3 rounded-xl hover:shadow-2xl transition-all mt-6 flex items-center justify-center gap-2"
+          >
+            <span id="login-text">Acceder al Sistema</span>
+            <span id="login-spinner" class="hidden loader"></span>
+          </button>
+        </form>
+
+        <!-- Credentials Hint -->
+        <div class="credentials-hint text-center">
+          <p class="mb-2">💡 Demo Credentials:</p>
+          <p>Usuario: <strong>admin</strong></p>
+          <p>Contraseña: <strong>admin</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP (Hidden initially) -->
+    <div id="main-app" class="hidden h-full w-full flex flex-col gradient-bg">
+      
+      <!-- Header with Navigation -->
+      <header class="glass-effect px-4 py-3 flex items-center gap-3 shadow-lg z-10">
+        <button id="menu-toggle" class="w-10 h-10 rounded-full bg-white/50 flex items-center justify-center hover:bg-white/80 transition-all">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="flex-1">
+          <h1 id="app-title" class="text-lg font-bold text-gray-800">ColorMe</h1>
+          <p class="text-xs text-gray-500 flex items-center gap-1">
+            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+            <span id="bot-status">Luna está en línea</span>
+          </p>
+        </div>
+        <button id="logout-btn" class="w-10 h-10 rounded-full bg-white/50 flex items-center justify-center hover:bg-red-100 transition-all" title="Cerrar sesión">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
+        <button id="reset-btn" class="w-10 h-10 rounded-full bg-white/50 flex items-center justify-center hover:bg-white/80 transition-all">
+          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Main Content Area -->
+      <div class="flex-1 flex overflow-hidden">
+        <!-- Sidebar for Profiles -->
+        <aside id="sidebar" class="w-80 bg-white/90 shadow-lg hidden flex-col border-r border-purple-100 lg:flex">
+          <div class="p-4 border-b border-purple-100">
+            <h2 class="text-lg font-bold text-gray-800 mb-3">📋 Mis Perfiles</h2>
+            <button id="new-profile-btn" class="w-full px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:shadow-lg transition-all text-sm">
+              + Nuevo Perfil
+            </button>
+          </div>
+          
+          <div id="profiles-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Profiles will be inserted here -->
+          </div>
+        </aside>
+
+        <!-- Chat Area -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+          <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Messages will be inserted here -->
+          </div>
+
+          <!-- Quick Options -->
+          <div id="options-container" class="px-4 py-2 space-y-2 max-h-40 overflow-y-auto">
+            <!-- Quick reply options will be inserted here -->
+          </div>
+
+          <!-- Input Area -->
+          <footer class="glass-effect px-4 py-3 shadow-lg">
+            <form id="message-form" class="flex gap-2">
+              <input 
+                type="text" 
+                id="message-input" 
+                placeholder="Escribe tu mensaje..." 
+                class="flex-1 px-4 py-3 rounded-full bg-gray-100 border-2 border-transparent focus:border-purple-400 focus:bg-white outline-none transition-all text-gray-700 text-sm"
+              >
+              <button 
+                type="submit" 
+                id="send-btn"
+                class="w-12 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 disabled:opacity-50"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                </svg>
+              </button>
+            </form>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for New Profile -->
+  <div id="profile-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90%] overflow-y-auto">
+      <div class="p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">👤 Crear Perfil</h2>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Perfil</label>
+            <input 
+              type="text" 
+              id="profile-name-input" 
+              placeholder="Mi Análisis Primavera"
+              class="w-full px-4 py-2 border-2 border-purple-200 rounded-xl focus:border-purple-500 outline-none"
+            >
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Foto del Resultado</label>
+            <div class="border-2 border-dashed border-purple-300 rounded-xl p-4 text-center cursor-pointer hover:border-purple-500 transition-all" id="photo-upload-zone">
+              <input type="file" id="profile-photo-input" accept="image/*" class="hidden">
+              <svg class="w-8 h-8 text-purple-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <p class="text-sm text-gray-600">Toca para subir foto</p>
+              <p class="text-xs text-gray-500">o arrastra una imagen</p>
+            </div>
+            <div id="photo-preview" class="mt-3 hidden">
+              <img id="preview-img" class="w-full rounded-xl" alt="preview">
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-4">
+            <button id="cancel-profile-btn" class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-medium hover:bg-gray-300 transition-all">
+              Cancelar
+            </button>
+            <button id="save-profile-btn" class="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:shadow-lg transition-all">
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Profile Detail -->
+  <div id="profile-detail-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="modal-content bg-white rounded-3xl shadow-2xl max-w-2xl w-full my-8">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 id="profile-detail-title" class="text-2xl font-bold text-gray-800"></h2>
+          <button id="close-detail-btn" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+        </div>
+
+        <div id="profile-detail-content" class="space-y-4">
+          <!-- Profile details will be inserted here -->
+        </div>
+
+        <div class="mt-6 flex gap-3">
+          <button id="delete-profile-btn" class="flex-1 px-4 py-2 bg-red-100 text-red-600 rounded-full font-medium hover:bg-red-200 transition-all">
+            🗑️ Eliminar
+          </button>
+          <button id="close-detail-btn-2" class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-full font-medium hover:bg-gray-300 transition-all">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Modal -->
+  <div id="mobile-menu" class="hidden fixed inset-0 bg-black/50 flex z-40">
+    <div class="w-80 bg-white flex flex-col">
+      <div class="p-4 border-b border-purple-100 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-800">📋 Mis Perfiles</h2>
+        <button id="close-menu-btn" class="text-gray-500 text-2xl">×</button>
+      </div>
+      
+      <button id="new-profile-btn-mobile" class="m-4 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:shadow-lg transition-all">
+        + Nuevo Perfil
+      </button>
+
+      <div id="profiles-list-mobile" class="flex-1 overflow-y-auto px-4 space-y-3">
+        <!-- Profiles will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== AUTHENTICATION ====================
+    const VALID_CREDENTIALS = {
+      username: 'admin',
+      password: 'admin'
+    };
+
+    let isAuthenticated = false;
+
+    // Login Handlers
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLogin();
+    });
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const passwordInput = document.getElementById('password-input');
+      const toggleIcon = document.getElementById('toggle-password');
+      
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>';
+      } else {
+        passwordInput.type = 'password';
+        toggleIcon.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.83 9L15.29 5.63c.14-.14.37-.12.51.02.13.14.12.36-.02.51L12.32 9.51c.5 1.06.76 2.23.76 3.49 0 4.41-3.59 8-8 8s-8-3.59-8-8 3.59-8 8-8c1.26 0 2.43.26 3.51.76l3.87-3.87c.14-.14.37-.12.51.02.13.14.12.36-.02.51L11.83 9zM12 17c3.31 0 6-2.69 6-6s-2.69-6-6-6-6 2.69-6 6 2.69 6 6 6z"/></svg>';
+      }
+    });
+
+    function handleLogin() {
+      const username = document.getElementById('username-input').value.trim();
+      const password = document.getElementById('password-input').value;
+      const errorDiv = document.getElementById('login-error');
+      const loginBtn = document.getElementById('login-btn');
+      const loginText = document.getElementById('login-text');
+      const loginSpinner = document.getElementById('login-spinner');
+
+      // Clear error
+      errorDiv.classList.add('hidden');
+
+      if (!username || !password) {
+        showLoginError('Por favor completa todos los campos');
+        return;
+      }
+
+      // Show loading state
+      loginBtn.disabled = true;
+      loginText.textContent = 'Verificando...';
+      loginSpinner.classList.remove('hidden');
+
+      // Simulate authentication delay
+      setTimeout(() => {
+        if (username === VALID_CREDENTIALS.username && password === VALID_CREDENTIALS.password) {
+          isAuthenticated = true;
+          loginText.textContent = 'Accediendo...';
+          
+          setTimeout(() => {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            resetChat();
+            init();
+          }, 600);
+        } else {
+          loginBtn.disabled = false;
+          loginText.textContent = 'Acceder al Sistema';
+          loginSpinner.classList.add('hidden');
+          showLoginError('Usuario o contraseña incorrectos');
+        }
+      }, 1000);
+    }
+
+    function showLoginError(message) {
+      const errorDiv = document.getElementById('login-error');
+      errorDiv.textContent = message;
+      errorDiv.classList.remove('hidden');
+    }
+
+    // Logout
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      const confirmLogout = confirm('¿Estás seguro de que quieres cerrar sesión?');
+      if (confirmLogout) {
+        isAuthenticated = false;
+        document.getElementById('main-app').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('username-input').value = '';
+        document.getElementById('password-input').value = '';
+        document.getElementById('login-error').classList.add('hidden');
+      }
+    });
+
+    // ==================== CONFIGURATION ====================
+    const defaultConfig = {
+      welcome_title: 'ColorMe',
+      bot_name: 'Luna',
+      primary_color: '#7c3aed',
+      secondary_color: '#f472b6',
+      background_color: '#f3e8ff',
+      text_color: '#1f2937',
+      accent_color: '#a855f7'
+    };
+
+    let config = { ...defaultConfig };
+    let chatHistory = [];
+    let allProfiles = [];
+    let currentProfile = null;
+    let currentStep = 0;
+    let userAnalysis = {};
+    let isTyping = false;
+
+    // ==================== ENCRYPTION UTILS ====================
+    const CryptoUtils = {
+      encrypt(data, key = 'colorMe2024') {
+        const str = JSON.stringify(data);
+        let result = '';
+        for (let i = 0; i < str.length; i++) {
+          result += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+        }
+        return btoa(result);
+      },
+
+      decrypt(encrypted, key = 'colorMe2024') {
+        try {
+          const str = atob(encrypted);
+          let result = '';
+          for (let i = 0; i < str.length; i++) {
+            result += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+          }
+          return JSON.parse(result);
+        } catch (e) {
+          console.error('Decryption error:', e);
+          return null;
+        }
+      }
+    };
+
+    // ==================== COLORIMETRY DATA ====================
+    const colorimetryData = {
+      skinTones: {
+        'muy clara': { season: 'invierno/verano', undertone: 'frío', colors: ['azul marino', 'fucsia', 'plata', 'blanco puro', 'negro'], avoid: ['naranja', 'mostaza', 'beige cálido'] },
+        'clara': { season: 'verano/primavera', undertone: 'neutro', colors: ['rosa palo', 'lavanda', 'azul cielo', 'verde menta'], avoid: ['colores muy saturados'] },
+        'media': { season: 'otoño/primavera', undertone: 'cálido', colors: ['terracota', 'dorado', 'verde oliva', 'coral'], avoid: ['rosa chicle', 'azul eléctrico'] },
+        'oliva': { season: 'otoño', undertone: 'cálido', colors: ['verde bosque', 'mostaza', 'marrón chocolate', 'burdeos'], avoid: ['pasteles claros', 'blanco puro'] },
+        'oscura': { season: 'invierno/otoño', undertone: 'cálido/neutro', colors: ['rojo intenso', 'amarillo brillante', 'turquesa', 'blanco'], avoid: ['beige apagado', 'gris claro'] }
+      },
+      faceShapes: {
+        'ovalado': { description: 'Forma ideal y equilibrada', tips: 'Casi cualquier estilo te favorece. Puedes experimentar con diferentes cortes y accesorios.', makeup: 'Resalta tus mejores rasgos sin necesidad de corrección' },
+        'redondo': { description: 'Mejillas prominentes y contornos suaves', tips: 'Alarga visualmente con peinados con volumen arriba. Evita flequillos rectos.', makeup: 'Contornea los laterales para crear definición y angularidad' },
+        'cuadrado': { description: 'Mandíbula marcada y frente ancha', tips: 'Suaviza los ángulos con capas y ondas. Los cortes en capas te favorecen.', makeup: 'Difumina las esquinas de la mandíbula y frente con contorno suave' },
+        'corazón': { description: 'Frente amplia y barbilla estrecha', tips: 'Equilibra con volumen en la parte inferior. Flequillos laterales te favorecen.', makeup: 'Ilumina la barbilla y contornea ligeramente las sienes' },
+        'alargado': { description: 'Rostro más largo que ancho', tips: 'Añade volumen a los lados. Flequillos horizontales acortan visualmente.', makeup: 'Aplica rubor horizontalmente y contornea frente y barbilla' }
+      },
+      eyeTypes: {
+        'almendrados': { description: 'Forma clásica y equilibrada', makeup: 'Tienes libertad para cualquier técnica. El delineado clásico te favorece mucho.' },
+        'redondos': { description: 'Ojos grandes y expresivos', makeup: 'Alarga con delineado hacia afuera. Sombras oscuras en la esquina externa.' },
+        'rasgados': { description: 'Elegantes y exóticos', makeup: 'Resalta con colores en el párpado móvil. Evita delineado muy grueso.' },
+        'hundidos': { description: 'Ojos profundos bajo el hueso de la ceja', makeup: 'Usa colores claros y brillantes en el párpado. Evita sombras muy oscuras.' },
+        'saltones': { description: 'Ojos prominentes', makeup: 'Sombras mate y oscuras para dar profundidad. El ahumado te favorece.' },
+        'caídos': { description: 'Esquinas externas hacia abajo', makeup: 'Levanta con delineado ascendente. Sombras claras en la esquina interna.' }
+      },
+      eyeColors: {
+        'marrones': { complement: ['dorado', 'bronce', 'ciruela', 'verde bosque'], contrast: ['azul cobalto'] },
+        'verdes': { complement: ['púrpura', 'rosa', 'terracota', 'marrón'], contrast: ['rojo borgoña'] },
+        'azules': { complement: ['naranja', 'cobre', 'durazno', 'marrón cálido'], contrast: ['coral'] },
+        'grises': { complement: ['gris plata', 'azul marino', 'ciruela', 'rosa'], contrast: ['amarillo'] },
+        'miel': { complement: ['púrpura', 'azul', 'verde azulado', 'burdeos'], contrast: ['violeta'] },
+        'negros': { complement: ['plata', 'azul eléctrico', 'verde esmeralda', 'dorado'], contrast: ['rojo intenso'] }
+      },
+      lipColors: {
+        'rosados': { season: 'verano/primavera', bestLips: ['rosa nude', 'coral suave', 'frambuesa'], avoid: ['naranja intenso'] },
+        'rojizos': { season: 'otoño/invierno', bestLips: ['rojo cereza', 'burdeos', 'terracota'], avoid: ['rosa chicle'] },
+        'nude/beige': { season: 'neutro', bestLips: ['nude rosado', 'melocotón', 'marrón rosado'], avoid: ['colores muy fríos'] },
+        'oscuros': { season: 'invierno', bestLips: ['ciruela', 'vino', 'marrón chocolate', 'rojo oscuro'], avoid: ['pasteles claros'] }
+      },
+      seasons: {
+        'primavera': {
+          characteristics: 'Tonos cálidos y brillantes',
+          palette: ['coral', 'durazno', 'amarillo cálido', 'verde lima', 'turquesa', 'dorado'],
+          metals: 'Dorado',
+          description: 'Tu energía es luminosa y fresca. Los colores vivos y cálidos te hacen brillar.'
+        },
+        'verano': {
+          characteristics: 'Tonos fríos y suaves',
+          palette: ['rosa palo', 'lavanda', 'azul cielo', 'verde menta', 'gris azulado', 'ciruela suave'],
+          metals: 'Plata y oro rosa',
+          description: 'Tu elegancia es sutil y refinada. Los tonos suaves y fríos resaltan tu belleza natural.'
+        },
+        'otoño': {
+          characteristics: 'Tonos cálidos y profundos',
+          palette: ['terracota', 'mostaza', 'verde oliva', 'burdeos', 'marrón chocolate', 'dorado antiguo'],
+          metals: 'Dorado y bronce',
+          description: 'Tienes una calidez natural envolvente. Los colores tierra y especiados te favorecen.'
+        },
+        'invierno': {
+          characteristics: 'Tonos fríos e intensos',
+          palette: ['negro', 'blanco puro', 'rojo intenso', 'azul cobalto', 'fucsia', 'verde esmeralda'],
+          metals: 'Plata y platino',
+          description: 'Tu presencia es dramática y elegante. Los contrastes fuertes te hacen destacar.'
+        }
+      }
+    };
+
+    // ==================== QUESTIONS FLOW ====================
+    const analysisSteps = [
+      {
+        id: 'intro',
+        question: '¡Hola! 👋 Soy {botName}, tu asesora de colorimetría personal. Voy a ayudarte a descubrir qué colores te favorecen más según tus características únicas.\n\n¿Qué te gustaría hacer hoy?',
+        options: [
+          { text: '🎨 Análisis completo de colorimetría', value: 'full' },
+          { text: '💄 Solo maquillaje', value: 'makeup' },
+          { text: '👗 Solo colores de ropa', value: 'clothing' },
+          { text: 'ℹ️ ¿Qué es la colorimetría?', value: 'info' }
+        ]
+      },
+      {
+        id: 'skin_tone',
+        question: '¡Perfecto! Empecemos con lo más importante. 🌟\n\n¿Cuál es tu tono de piel? Obsérvate en luz natural para una mejor identificación.',
+        options: [
+          { text: '🏻 Muy clara (porcelana)', value: 'muy clara' },
+          { text: '🏼 Clara', value: 'clara' },
+          { text: '🏽 Media', value: 'media' },
+          { text: '🏾 Oliva', value: 'oliva' },
+          { text: '🏿 Oscura', value: 'oscura' }
+        ]
+      },
+      {
+        id: 'face_shape',
+        question: '¡Excelente elección! 📝\n\nAhora, ¿cuál es la forma de tu rostro? Recógete el cabello y observa el contorno.',
+        options: [
+          { text: '⬭ Ovalado', value: 'ovalado' },
+          { text: '⬜ Redondo', value: 'redondo' },
+          { text: '⬛ Cuadrado', value: 'cuadrado' },
+          { text: '🔻 Corazón', value: 'corazón' },
+          { text: '📏 Alargado', value: 'alargado' }
+        ]
+      },
+      {
+        id: 'eye_type',
+        question: '¡Maravilloso! 👁️\n\n¿Cómo describirías la forma de tus ojos?',
+        options: [
+          { text: '🌰 Almendrados', value: 'almendrados' },
+          { text: '⭕ Redondos', value: 'redondos' },
+          { text: '➡️ Rasgados', value: 'rasgados' },
+          { text: '🕳️ Hundidos', value: 'hundidos' },
+          { text: '👀 Saltones', value: 'saltones' },
+          { text: '↘️ Caídos', value: 'caídos' }
+        ]
+      },
+      {
+        id: 'eye_color',
+        question: '¡Perfecto! 🎨\n\n¿De qué color son tus ojos?',
+        options: [
+          { text: '🟤 Marrones', value: 'marrones' },
+          { text: '🟢 Verdes', value: 'verdes' },
+          { text: '🔵 Azules', value: 'azules' },
+          { text: '⚪ Grises', value: 'grises' },
+          { text: '🟡 Miel', value: 'miel' },
+          { text: '⚫ Negros', value: 'negros' }
+        ]
+      },
+      {
+        id: 'lip_color',
+        question: '¡Casi terminamos! 💋\n\n¿Cuál es el color natural de tus labios (sin maquillaje)?',
+        options: [
+          { text: '🩷 Rosados', value: 'rosados' },
+          { text: '❤️ Rojizos', value: 'rojizos' },
+          { text: '🤎 Nude/Beige', value: 'nude/beige' },
+          { text: '🖤 Oscuros', value: 'oscuros' }
+        ]
+      },
+      {
+        id: 'eyebrow_type',
+        question: '¡Genial! 🪶\n\n¿Cómo son tus cejas naturalmente?',
+        options: [
+          { text: '➖ Rectas', value: 'rectas' },
+          { text: '⤴️ Arqueadas', value: 'arqueadas' },
+          { text: '↗️ Anguladas', value: 'anguladas' },
+          { text: '〰️ Curvas suaves', value: 'curvas' },
+          { text: '🌿 Gruesas/Pobladas', value: 'gruesas' },
+          { text: '〰️ Finas', value: 'finas' }
+        ]
+      },
+      {
+        id: 'profile',
+        question: '¡Una más! 👤\n\n¿Cómo es tu perfil facial (visto de lado)?',
+        options: [
+          { text: '📐 Recto', value: 'recto' },
+          { text: '🦅 Convexo (nariz prominente)', value: 'convexo' },
+          { text: '🌙 Cóncavo (nariz pequeña)', value: 'cóncavo' }
+        ]
+      },
+      {
+        id: 'ears',
+        question: '¡Última pregunta! 👂\n\n¿Cómo son tus orejas? Esto nos ayuda con recomendaciones de accesorios.',
+        options: [
+          { text: '🔘 Pequeñas y pegadas', value: 'pequeñas' },
+          { text: '⭕ Medianas', value: 'medianas' },
+          { text: '📢 Grandes o separadas', value: 'grandes' },
+          { text: '👂 Con lóbulos largos', value: 'lobulos largos' }
+        ]
+      }
+    ];
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function formatDate(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleDateString('es-ES', { 
+        day: '2-digit', 
+        month: '2-digit', 
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('chat-container');
+      setTimeout(() => {
+        container.scrollTop = container.scrollHeight;
+      }, 100);
+    }
+
+    // ==================== UI CHAT FUNCTIONS ====================
+    function showTypingIndicator() {
+      const container = document.getElementById('chat-container');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'typing-indicator';
+      typingDiv.className = 'flex gap-3 fade-in';
+      typingDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0">
+          <span class="text-white text-lg">🌙</span>
+        </div>
+        <div class="chat-bubble-bot bg-white px-4 py-3 shadow-md max-w-xs">
+          <div class="typing-indicator flex gap-1">
+            <span class="w-2 h-2 bg-purple-400 rounded-full"></span>
+            <span class="w-2 h-2 bg-purple-400 rounded-full"></span>
+            <span class="w-2 h-2 bg-purple-400 rounded-full"></span>
+          </div>
+        </div>
+      `;
+      container.appendChild(typingDiv);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const indicator = document.getElementById('typing-indicator');
+      if (indicator) indicator.remove();
+    }
+
+    function addBotMessage(text, includeImage = null) {
+      removeTypingIndicator();
+      const container = document.getElementById('chat-container');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'flex gap-3 fade-in';
+      
+      let imageHtml = '';
+      if (includeImage) {
+        imageHtml = `
+          <div class="mt-3 rounded-xl overflow-hidden bg-gradient-to-br ${includeImage.gradient} p-4">
+            <div class="text-center">
+              <span class="text-4xl">${includeImage.emoji}</span>
+              <p class="text-sm mt-2 font-medium text-white/90">${includeImage.caption}</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      messageDiv.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0 shadow-md">
+          <span class="text-white text-lg">🌙</span>
+        </div>
+        <div class="chat-bubble-bot bg-white px-4 py-3 shadow-md max-w-[85%]">
+          <p class="text-gray-700 text-sm leading-relaxed whitespace-pre-line">${text}</p>
+          ${imageHtml}
+        </div>
+      `;
+      container.appendChild(messageDiv);
+      scrollToBottom();
+    }
+
+    function addUserMessage(text) {
+      const container = document.getElementById('chat-container');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = 'flex gap-3 justify-end fade-in';
+      messageDiv.innerHTML = `
+        <div class="chat-bubble-user bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-3 shadow-md max-w-[85%]">
+          <p class="text-white text-sm">${text}</p>
+        </div>
+      `;
+      container.appendChild(messageDiv);
+      scrollToBottom();
+    }
+
+    function showOptions(options) {
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      
+      options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full text-left px-4 py-3 bg-white rounded-2xl shadow-sm border-2 border-purple-100 hover:border-purple-300 hover:shadow-md text-gray-700 text-sm font-medium fade-in';
+        btn.style.animationDelay = `${index * 0.05}s`;
+        btn.textContent = option.text;
+        btn.onclick = () => handleOptionClick(option);
+        container.appendChild(btn);
+      });
+    }
+
+    function clearOptions() {
+      document.getElementById('options-container').innerHTML = '';
+    }
+
+    async function handleOptionClick(option) {
+      addUserMessage(option.text);
+      clearOptions();
+      
+      isTyping = true;
+      showTypingIndicator();
+      
+      await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 700));
+      
+      isTyping = false;
+      processAnswer(option.value);
+    }
+
+    function processAnswer(value) {
+      const step = analysisSteps[currentStep];
+      
+      if (step.id === 'intro') {
+        if (value === 'info') {
+          addBotMessage('✨ La colorimetría es el estudio de los colores que mejor armonizan con tu tono de piel, ojos y cabello.\n\nSe basa en la teoría de las 4 estaciones:\n🌸 Primavera: colores cálidos y brillantes\n☀️ Verano: colores fríos y suaves\n🍂 Otoño: colores cálidos y profundos\n❄️ Invierno: colores fríos e intensos\n\n¿Te gustaría hacer tu análisis ahora?', 
+            { emoji: '🎨', caption: 'Teoría de las 4 Estaciones', gradient: 'from-amber-400 via-rose-400 to-blue-400' });
+          setTimeout(() => {
+            showOptions([
+              { text: '✅ Sí, empecemos', value: 'full' },
+              { text: '🔙 Volver al menú', value: 'menu' }
+            ]);
+          }, 500);
+          return;
+        } else if (value === 'menu') {
+          showOptions(analysisSteps[0].options);
+          return;
+        }
+        userAnalysis.analysisType = value;
+        currentStep++;
+      } else {
+        userAnalysis[step.id] = value;
+        
+        const feedback = getStepFeedback(step.id, value);
+        if (feedback) {
+          addBotMessage(feedback.message, feedback.image);
+        }
+        
+        currentStep++;
+      }
+      
+      if (currentStep >= analysisSteps.length) {
+        setTimeout(() => generateFinalAnalysis(), 1500);
+        return;
+      }
+      
+      setTimeout(() => {
+        const nextStep = analysisSteps[currentStep];
+        let question = nextStep.question.replace('{botName}', config.bot_name || defaultConfig.bot_name);
+        addBotMessage(question);
+        setTimeout(() => showOptions(nextStep.options), 400);
+      }, 1000);
+    }
+
+    function getStepFeedback(stepId, value) {
+      const feedbacks = {
+        skin_tone: {
+          message: `¡Piel ${value}! ${colorimetryData.skinTones[value]?.undertone === 'frío' ? '❄️ Parece que tienes un subtono frío.' : colorimetryData.skinTones[value]?.undertone === 'cálido' ? '☀️ Parece que tienes un subtono cálido.' : '⚖️ Tienes un subtono neutro.'}`,
+          image: { emoji: colorimetryData.skinTones[value]?.undertone === 'frío' ? '❄️' : '☀️', caption: `Subtono ${colorimetryData.skinTones[value]?.undertone}`, gradient: colorimetryData.skinTones[value]?.undertone === 'frío' ? 'from-blue-400 to-purple-500' : 'from-amber-400 to-orange-500' }
+        },
+        face_shape: {
+          message: `Rostro ${value}. ${colorimetryData.faceShapes[value]?.description}`,
+          image: null
+        },
+        eye_color: {
+          message: `¡Ojos ${value}! 😍 Un color precioso.`,
+          image: { emoji: value === 'marrones' ? '🟤' : value === 'verdes' ? '🟢' : value === 'azules' ? '🔵' : '✨', caption: `Ojos ${value}`, gradient: value === 'verdes' ? 'from-green-400 to-emerald-600' : value === 'azules' ? 'from-blue-400 to-cyan-600' : 'from-amber-400 to-yellow-600' }
+        }
+      };
+      return feedbacks[stepId];
+    }
+
+    function generateFinalAnalysis() {
+      showTypingIndicator();
+      
+      setTimeout(() => {
+        removeTypingIndicator();
+        
+        const skinData = colorimetryData.skinTones[userAnalysis.skin_tone];
+        const season = determineSeason(userAnalysis);
+        const seasonData = colorimetryData.seasons[season];
+        const faceData = colorimetryData.faceShapes[userAnalysis.face_shape];
+        const eyeTypeData = colorimetryData.eyeTypes[userAnalysis.eye_type];
+        const eyeColorData = colorimetryData.eyeColors[userAnalysis.eye_color];
+        const lipData = colorimetryData.lipColors[userAnalysis.lip_color];
+        
+        let analysis = `🎉 ¡ANÁLISIS COMPLETO!\n\n`;
+        analysis += `✨ Tu estación es: ${season.toUpperCase()}\n`;
+        analysis += `${seasonData.description}\n\n`;
+        
+        addBotMessage(analysis, { 
+          emoji: season === 'primavera' ? '🌸' : season === 'verano' ? '☀️' : season === 'otoño' ? '🍂' : '❄️', 
+          caption: `Estación ${season.charAt(0).toUpperCase() + season.slice(1)}`, 
+          gradient: season === 'primavera' ? 'from-pink-400 to-yellow-400' : season === 'verano' ? 'from-sky-400 to-rose-300' : season === 'otoño' ? 'from-orange-500 to-red-600' : 'from-blue-600 to-purple-600' 
+        });
+        
+        setTimeout(() => {
+          let paletteMsg = `🎨 TU PALETA DE COLORES:\n\n`;
+          paletteMsg += `✅ Te favorecen:\n${seasonData.palette.map(c => `• ${c}`).join('\n')}\n\n`;
+          paletteMsg += `⛔ Evita:\n${skinData?.avoid?.map(c => `• ${c}`).join('\n') || '• Colores muy alejados de tu paleta'}\n\n`;
+          paletteMsg += `💎 Metales: ${seasonData.metals}`;
+          
+          addBotMessage(paletteMsg);
+          
+          setTimeout(() => {
+            let makeupMsg = `💄 MAQUILLAJE RECOMENDADO:\n\n`;
+            makeupMsg += `👁️ Ojos ${userAnalysis.eye_type}:\n${eyeTypeData?.makeup}\n\n`;
+            makeupMsg += `🎨 Sombras para ojos ${userAnalysis.eye_color}:\n• ${eyeColorData?.complement?.join('\n• ')}\n\n`;
+            makeupMsg += `💋 Labiales recomendados:\n• ${lipData?.bestLips?.join('\n• ')}`;
+            
+            addBotMessage(makeupMsg);
+            
+            setTimeout(() => {
+              let faceMsg = `👤 TIPS PARA TU ROSTRO ${userAnalysis.face_shape.toUpperCase()}:\n\n`;
+              faceMsg += `${faceData?.tips}\n\n`;
+              faceMsg += `💡 Maquillaje: ${faceData?.makeup}`;
+              
+              addBotMessage(faceMsg);
+              
+              setTimeout(() => {
+                addBotMessage('¿Te gustaría guardar este análisis en un perfil? 🌟');
+                showOptions([
+                  { text: '💾 Guardar como perfil', value: 'save_profile' },
+                  { text: '🔄 Hacer otro análisis', value: 'restart' },
+                  { text: '👗 Tips de vestuario', value: 'clothing_tips' }
+                ]);
+              }, 1500);
+            }, 1500);
+          }, 1500);
+        }, 1500);
+        
+      }, 2000);
+    }
+
+    function determineSeason(analysis) {
+      const skinTone = analysis.skin_tone;
+      const skinData = colorimetryData.skinTones[skinTone];
+      
+      if (!skinData) return 'verano';
+      
+      const primarySeason = skinData.season.split('/')[0];
+      return primarySeason;
+    }
+
+    // ==================== PROFILE MANAGEMENT ====================
+    async function saveProfile(profileName, photoData) {
+      const encryptedChat = CryptoUtils.encrypt(userAnalysis);
+      
+      const profileData = {
+        id: generateId(),
+        profile_name: profileName,
+        user_message: profileName,
+        bot_response: 'Análisis guardado',
+        timestamp: new Date().toISOString(),
+        completed_date: new Date().toISOString(),
+        analysis_data: JSON.stringify({
+          season: determineSeason(userAnalysis),
+          ...userAnalysis
+        }),
+        profile_photo: photoData || '',
+        encrypted_chat: encryptedChat
+      };
+
+      try {
+        const result = await window.dataSdk.create(profileData);
+        
+        if (result.isOk) {
+          allProfiles.push(profileData);
+          currentProfile = profileData;
+          renderProfiles();
+          return true;
+        } else {
+          console.error('Error saving profile:', result.error);
+          return false;
+        }
+      } catch (e) {
+        console.error('Failed to save profile:', e);
+        return false;
+      }
+    }
+
+    async function deleteProfile(profileId) {
+      try {
+        const profileToDelete = allProfiles.find(p => p.id === profileId);
+        if (profileToDelete) {
+          const result = await window.dataSdk.delete(profileToDelete);
+          if (result.isOk) {
+            allProfiles = allProfiles.filter(p => p.id !== profileId);
+            renderProfiles();
+            closeProfileDetail();
+            return true;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to delete profile:', e);
+      }
+      return false;
+    }
+
+    function renderProfiles() {
+      const profilesList = document.getElementById('profiles-list');
+      const profilesListMobile = document.getElementById('profiles-list-mobile');
+      
+      if (!profilesList && !profilesListMobile) return;
+
+      const profilesHTML = allProfiles.map(profile => `
+        <div class="profile-card p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl cursor-pointer border-2 border-purple-100 hover:border-purple-300 transition-all" onclick="selectProfile('${profile.id}')">
+          <div class="flex gap-3">
+            ${profile.profile_photo ? `<img src="${profile.profile_photo}" class="w-12 h-12 rounded-lg object-cover">` : `<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white font-bold">📸</div>`}
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-gray-800 truncate">${profile.profile_name}</p>
+              <p class="text-xs text-gray-600">${formatDate(profile.completed_date)}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      if (profilesList) {
+        profilesList.innerHTML = profilesHTML || '<p class="text-center text-gray-500 text-sm py-8">No hay perfiles aún</p>';
+      }
+      if (profilesListMobile) {
+        profilesListMobile.innerHTML = profilesHTML || '<p class="text-center text-gray-500 text-sm py-8">No hay perfiles aún</p>';
+      }
+    }
+
+    function selectProfile(profileId) {
+      const profile = allProfiles.find(p => p.id === profileId);
+      if (profile) {
+        currentProfile = profile;
+        showProfileDetail(profile);
+        document.getElementById('mobile-menu').classList.add('hidden');
+      }
+    }
+
+    function showProfileDetail(profile) {
+      const decrypted = CryptoUtils.decrypt(profile.encrypted_chat);
+      const analysis = JSON.parse(profile.analysis_data);
+      
+      document.getElementById('profile-detail-title').textContent = profile.profile_name;
+      
+      let detailHTML = `
+        <div class="space-y-4">
+          ${profile.profile_photo ? `<img src="${profile.profile_photo}" class="w-full rounded-2xl">` : ''}
+          
+          <div class="bg-purple-50 rounded-2xl p-4">
+            <h3 class="font-bold text-lg text-purple-700 mb-2">🌟 Estación: ${analysis.season.toUpperCase()}</h3>
+            <p class="text-sm text-gray-700">${colorimetryData.seasons[analysis.season]?.description}</p>
+          </div>
+
+          <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-4">
+            <h4 class="font-bold text-gray-800 mb-3">📊 Análisis Detallado</h4>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div><span class="font-medium">Piel:</span> ${decrypted?.skin_tone || 'N/A'}</div>
+              <div><span class="font-medium">Rostro:</span> ${decrypted?.face_shape || 'N/A'}</div>
+              <div><span class="font-medium">Ojos:</span> ${decrypted?.eye_type || 'N/A'}</div>
+              <div><span class="font-medium">Color:</span> ${decrypted?.eye_color || 'N/A'}</div>
+              <div><span class="font-medium">Labios:</span> ${decrypted?.lip_color || 'N/A'}</div>
+              <div><span class="font-medium">Cejas:</span> ${decrypted?.eyebrow_type || 'N/A'}</div>
+            </div>
+          </div>
+
+          <div class="bg-blue-50 rounded-2xl p-4">
+            <h4 class="font-bold text-blue-900 mb-2">🎨 Paleta Recomendada</h4>
+            <div class="flex flex-wrap gap-2">
+              ${colorimetryData.seasons[analysis.season]?.palette.map(color => `
+                <span class="px-3 py-1 bg-white rounded-full text-xs font-medium text-gray-700 border border-blue-200">${color}</span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="text-xs text-gray-500 text-center">
+            ✅ Guardado el ${formatDate(profile.completed_date)}
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('profile-detail-content').innerHTML = detailHTML;
+      document.getElementById('profile-detail-modal').classList.remove('hidden');
+    }
+
+    function closeProfileDetail() {
+      document.getElementById('profile-detail-modal').classList.add('hidden');
+      currentProfile = null;
+    }
+
+    function resetChat() {
+      currentStep = 0;
+      userAnalysis = {};
+      const container = document.getElementById('chat-container');
+      container.innerHTML = '';
+      clearOptions();
+      
+      setTimeout(() => {
+        const welcomeStep = analysisSteps[0];
+        let question = welcomeStep.question.replace('{botName}', config.bot_name || defaultConfig.bot_name);
+        addBotMessage(question);
+        setTimeout(() => showOptions(welcomeStep.options), 400);
+      }, 500);
+    }
+
+    function handleCustomInput(text) {
+      addUserMessage(text);
+      showTypingIndicator();
+      
+      setTimeout(() => {
+        removeTypingIndicator();
+        
+        const lowerText = text.toLowerCase();
+        
+        if (lowerText.includes('hola') || lowerText.includes('hi') || lowerText.includes('hey')) {
+          addBotMessage(`¡Hola! 👋 Soy ${config.bot_name || defaultConfig.bot_name}, tu asesora de colorimetría. ¿En qué puedo ayudarte?`);
+          showOptions(analysisSteps[0].options);
+        } else if (lowerText.includes('ayuda') || lowerText.includes('help')) {
+          addBotMessage('Puedo ayudarte con:\n\n🎨 Análisis de colorimetría personal\n💄 Recomendaciones de maquillaje\n👗 Colores de ropa que te favorecen\n\n¿Qué te gustaría explorar?');
+          showOptions(analysisSteps[0].options);
+        } else if (lowerText.includes('perfiles') || lowerText.includes('mis análisis')) {
+          addBotMessage(`Tienes ${allProfiles.length} perfil(es) guardado(s). Abre el menú lateral para verlos.`);
+        } else {
+          addBotMessage('Entiendo que quieres saber sobre "' + text + '". Para darte la mejor asesoría, recomiendo hacer un análisis. ¿Empezamos?');
+          showOptions([
+            { text: '✅ Sí, análisis completo', value: 'full' },
+            { text: '🔙 Menú', value: 'menu' }
+          ]);
+        }
+      }, 1000);
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    
+    document.getElementById('message-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('message-input');
+      const text = input.value.trim();
+      
+      if (!text || isTyping) return;
+      
+      input.value = '';
+      
+      if (currentStep >= analysisSteps.length) {
+        const lowerText = text.toLowerCase();
+        if (lowerText.includes('guardar') || lowerText.includes('perfil')) {
+          showProfileModal();
+        } else if (lowerText.includes('nuevo') || lowerText.includes('otro') || lowerText.includes('reiniciar')) {
+          resetChat();
+        } else {
+          handleCustomInput(text);
+        }
+      } else {
+        handleCustomInput(text);
+      }
+    });
+
+    document.getElementById('menu-toggle').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.remove('hidden');
+      renderProfiles();
+    });
+
+    document.getElementById('close-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.add('hidden');
+    });
+
+    function showProfileModal() {
+      document.getElementById('profile-modal').classList.remove('hidden');
+      document.getElementById('profile-name-input').focus();
+    }
+
+    document.getElementById('cancel-profile-btn').addEventListener('click', () => {
+      document.getElementById('profile-modal').classList.add('hidden');
+      document.getElementById('profile-name-input').value = '';
+      document.getElementById('profile-photo-input').value = '';
+      document.getElementById('photo-preview').classList.add('hidden');
+    });
+
+    document.getElementById('close-detail-btn').addEventListener('click', closeProfileDetail);
+    document.getElementById('close-detail-btn-2').addEventListener('click', closeProfileDetail);
+
+    const photoUploadZone = document.getElementById('photo-upload-zone');
+    const photoInput = document.getElementById('profile-photo-input');
+    const photoPreview = document.getElementById('photo-preview');
+    const previewImg = document.getElementById('preview-img');
+
+    photoUploadZone.addEventListener('click', () => photoInput.click());
+
+    photoUploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      photoUploadZone.classList.add('bg-purple-100');
+    });
+
+    photoUploadZone.addEventListener('dragleave', () => {
+      photoUploadZone.classList.remove('bg-purple-100');
+    });
+
+    photoUploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      photoUploadZone.classList.remove('bg-purple-100');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handlePhotoSelect(files[0]);
+      }
+    });
+
+    photoInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        handlePhotoSelect(e.target.files[0]);
+      }
+    });
+
+    function handlePhotoSelect(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        photoPreview.classList.remove('hidden');
+        photoInput.dataset.image = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('save-profile-btn').addEventListener('click', async () => {
+      const profileName = document.getElementById('profile-name-input').value.trim();
+      
+      if (!profileName) {
+        alert('Por favor ingresa un nombre para el perfil');
+        return;
+      }
+
+      const photoData = photoInput.dataset.image || '';
+      const saveBtn = document.getElementById('save-profile-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ Guardando...';
+
+      const success = await saveProfile(profileName, photoData);
+
+      if (success) {
+        addBotMessage(`✅ ¡Perfil "${profileName}" guardado exitosamente! Puedes consultarlo en el menú de perfiles.`);
+        document.getElementById('profile-modal').classList.add('hidden');
+        document.getElementById('profile-name-input').value = '';
+        document.getElementById('profile-photo-input').value = '';
+        photoPreview.classList.add('hidden');
+        
+        setTimeout(() => {
+          resetChat();
+        }, 2000);
+      } else {
+        addBotMessage('❌ Error al guardar el perfil. Intenta de nuevo.');
+      }
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Guardar';
+    });
+
+    document.getElementById('delete-profile-btn').addEventListener('click', async () => {
+      if (currentProfile) {
+        const confirmDelete = confirm(`¿Estás seguro de que quieres eliminar el perfil "${currentProfile.profile_name}"?`);
+        if (confirmDelete) {
+          await deleteProfile(currentProfile.id);
+          addBotMessage(`🗑️ Perfil eliminado.`);
+        }
+      }
+    });
+
+    document.getElementById('new-profile-btn').addEventListener('click', () => {
+      if (currentStep >= analysisSteps.length && Object.keys(userAnalysis).length > 0) {
+        showProfileModal();
+      } else {
+        addBotMessage('Primero completa un análisis para guardar un perfil.');
+        resetChat();
+      }
+    });
+
+    document.getElementById('new-profile-btn-mobile').addEventListener('click', () => {
+      if (currentStep >= analysisSteps.length && Object.keys(userAnalysis).length > 0) {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        showProfileModal();
+      } else {
+        addBotMessage('Primero completa un análisis para guardar un perfil.');
+        resetChat();
+      }
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', resetChat);
+
+    const originalHandleOptionClick = handleOptionClick;
+    handleOptionClick = async function(option) {
+      if (currentStep >= analysisSteps.length) {
+        addUserMessage(option.text);
+        clearOptions();
+        
+        if (option.value === 'save_profile') {
+          showProfileModal();
+        } else if (option.value === 'restart') {
+          resetChat();
+        } else if (option.value === 'clothing_tips') {
+          showTypingIndicator();
+          await new Promise(r => setTimeout(r, 1200));
+          removeTypingIndicator();
+          
+          const season = determineSeason(userAnalysis);
+          const seasonData = colorimetryData.seasons[season];
+          
+          let msg = `👗 GUÍA DE VESTUARIO PARA ${season.toUpperCase()}:\n\n`;
+          msg += `🎨 COLORES BASE:\n${seasonData.palette.slice(0, 3).join(', ')}\n\n`;
+          msg += `✨ ACCESORIOS:\n• Joyería: ${seasonData.metals}\n`;
+          msg += `💎 COMBINACIONES:\n• ${seasonData.palette[0]} + ${seasonData.palette[2]}`;
+          
+          addBotMessage(msg);
+          showOptions([
+            { text: '💾 Guardar como perfil', value: 'save_profile' },
+            { text: '🔄 Nuevo análisis', value: 'restart' }
+          ]);
+        }
+      } else {
+        await originalHandleOptionClick(option);
+      }
+    };
+
+    // ==================== SDK INITIALIZATION ====================
+    const dataHandler = {
+      onDataChanged(data) {
+        allProfiles = data;
+        renderProfiles();
+      }
+    };
+
+    async function onConfigChange(cfg) {
+      const title = cfg.welcome_title || defaultConfig.welcome_title;
+      const botName = cfg.bot_name || defaultConfig.bot_name;
+      
+      document.getElementById('app-title').textContent = title;
+      document.getElementById('bot-status').textContent = `${botName} está en línea`;
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.primary_color || defaultConfig.primary_color,
+            set: (value) => { cfg.primary_color = value; window.elementSdk.setConfig({ primary_color: value }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => cfg.font_family || 'Quicksand',
+          set: (value) => { cfg.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+        },
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['welcome_title', cfg.welcome_title || defaultConfig.welcome_title],
+        ['bot_name', cfg.bot_name || defaultConfig.bot_name]
+      ]);
+    }
+
+    async function init() {
+      try {
+        await window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+        config = window.elementSdk.config;
+        
+        await window.dataSdk.init(dataHandler);
+      } catch (e) {
+        console.error('Init error:', e);
+      }
+    }
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cef9b54b1f71549',t:'MTc3MTI3MTc3MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
